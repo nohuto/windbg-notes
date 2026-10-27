@@ -232,7 +232,7 @@ $dump.Add_Click({
     for ($i = 0; $i -lt $lines.Length; $i++) {
         $line = $lines[$i]
 
-        if ($line -match '$mod!(?:_xmm|write_char|write_string|write_multi_char|chunkset_core|ReadString|\s\?\?)') { continue }
+        if ($line -match ([regex]::Escape($mod) + '!(?:_xmm|write_char|write_string|write_multi_char|chunkset_core|ReadString|\s\?\?)')) { continue }
 
         $line = $line.Replace(' = <no type information>', '')
         $line = $regparen.Replace($line, '')
@@ -241,7 +241,7 @@ $dump.Add_Click({
         if (-not $m.Success) { continue }
 
         $sym = $m.Groups[1].Value
-        $null = $sb.Append($script:memDisplay).Append(' ').Append($sym).Append(' l').AppendLine($script:memLength.ToString())
+        $null = $sb.Append($script:memDisplay).Append(' ').Append($sym).Append(' L0n').AppendLine($script:memLength.ToString())
     }
     [IO.File]::WriteAllText($out, $sb.ToString())
 
@@ -258,7 +258,7 @@ $dump.Add_Click({
     $readdr = [regex]'^[0-9A-Fa-f]{8}`[0-9A-Fa-f]{8}\s+'
     $regparen = [regex]' \([^)]*\)'
     $reglkd = [regex]('lkd> {0} {1}!' -f [regex]::Escape($script:memDisplay), [regex]::Escape($mod))
-    $reglength = [regex]("(?i)\s+l{0}$" -f [regex]::Escape($script:memLength.ToString()))
+    $reglength = [regex]("(?i)\s+l0n{0}$" -f [regex]::Escape($script:memLength.ToString()))
     $regmatch = [regex]'^Matched:'
     $regendp = [regex]'\)+$'
 

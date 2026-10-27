@@ -391,11 +391,12 @@ unsigned __int8 __usercall SwapContext@<al>(
   if ( NewThread->ApcState.KernelApcPending != 1 )
     return 0;
 
-  /*
-   * Modern assembly loads 16 bits here. The low byte is the ApcBypass
-   * value saved when NewThread last switched out.
-   */
-  __asm { movzx NewApcBypassWord, word ptr [rsp+28h] }
+  /* Zero extend the bypass byte saved when NewThread last switched out */
+  __asm
+  {
+    movzx ax, byte ptr [rsp+28h]
+    mov NewApcBypassWord, ax
+  }
   if ( (NewApcBypassWord | (unsigned __int16)NewThread->SpecialApcDisable) == 0 )
   {
     /* Return 1 so the caller, normally KiSwapContext, delivers the APC */
