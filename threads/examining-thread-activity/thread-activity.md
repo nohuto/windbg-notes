@@ -1,6 +1,6 @@
 # Thread Activity
 
-Thread activity = what a thread is currently doing and how much execution time (UM/KM) it has used. Rather use cycles (delta) than the UM/KM time counters. [`NtQueryInformationThread`](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-23H2/ntoskrnl/NtQueryInformationThread.c) scales those counters by `KeMaximumIncrement` (in 100ns units) for `ThreadTimes`, e.g.:
+Thread activity = what a thread is currently doing and how much execution time (UM/KM) it has used. Rather use cycles (delta) than the UM/KM time counters. [`NtQueryInformationThread`](https://github.com/nohuto/pseudocode/blob/main/11-23H2/ntoskrnl.exe/NtQueryInformationThread.c) scales those counters by `KeMaximumIncrement` (in 100ns units) for `ThreadTimes`, e.g.:
 
 ```c
 lkd> !thread ffffd8886cbd2080 6
@@ -30,7 +30,7 @@ There's no actual need to see the activity via WinDbg, use [System Informer](htt
 
 `User time` & `Kernel time` (see above to understand how they're getting calculated) are cumulative clock intervals counted to a thread in UM/KM (they don't include time spent waiting). [`CycleTime`](https://learn.microsoft.com/en-us/windows/win32/api/realtimeapiset/nf-realtimeapiset-querythreadcycletime) is the cumulative number of CPU clock cycles used by the thread in UM/KM, you can't really see the "live" delta via WinDbg (unless substracting cycles from two different times).
 
-The native cycle query uses [`KeQueryTotalCycleTimeThread`](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-23H2/ntoskrnl/KeQueryTotalCycleTimeThread.c), which updates the current threads running period before returning its total.
+The native cycle query uses [`KeQueryTotalCycleTimeThread`](https://github.com/nohuto/pseudocode/blob/main/11-23H2/ntoskrnl.exe/KeQueryTotalCycleTimeThread.c), which updates the current threads running period before returning its total.
 
 | System Informer | Meaning |
 | --- | --- |

@@ -309,7 +309,7 @@ A lower priority thread here gets preempted caused by, for example a higher prio
 
 Happens whenever a threads exhausts its quantum (`CycleTime >= QuantumTarget`), see '[Priority Seperation, Quantum](https://noverse.dev/docs/win-config/system/priority-separation/#quantum)' for details on modifying the quantum of FG/BG threads. If a thread uses its entire quantum, it depends on whenever there's another thread with the same priority (which would select that thread to run) for example, if not the thread gets another quantum.
 
-`WrQuantumEnd` (`30`) is used as the context switch reason when [`KiQuantumEnd`](https://github.com/nohuto/decompiled-pseudocode/tree/main/11-23H2/ntoskrnl/KiQuantumEnd.c) switches the running thread for another thread (old thread is placed back into a ready queue). [`KiUpdateRunTime`](https://github.com/nohuto/decompiled-pseudocode/tree/main/11-23H2/ntoskrnl/KiUpdateRunTime.c) requests `KiQuantumEnd` when the running threads cycle based `QuantumTarget` is reached:
+`WrQuantumEnd` (`30`) is used as the context switch reason when [`KiQuantumEnd`](https://github.com/nohuto/pseudocode/tree/main/11-23H2/ntoskrnl.exe/KiQuantumEnd.c) switches the running thread for another thread (old thread is placed back into a ready queue). [`KiUpdateRunTime`](https://github.com/nohuto/pseudocode/tree/main/11-23H2/ntoskrnl.exe/KiUpdateRunTime.c) requests `KiQuantumEnd` when the running threads cycle based `QuantumTarget` is reached:
 
 ```c
 // KiUpdateRunTime
@@ -355,7 +355,7 @@ Note that `KiUpdateRunTime` also seems to request the same function for preferre
 
 ### WrTerminated
 
-`WrTerminated` (`22`) = context switch reason when the running thread terminates. [`KeTerminateThread`](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-23H2/ntoskrnl/KeTerminateThread.c) sets the threads `WaitReason` to `22`, and later changes its state to `Terminated` (`4`), and calls `KiSwapThread` (obviously the previously running thread isn't moved into a queue here).
+`WrTerminated` (`22`) = context switch reason when the running thread terminates. [`KeTerminateThread`](https://github.com/nohuto/pseudocode/blob/main/11-23H2/ntoskrnl.exe/KeTerminateThread.c) sets the threads `WaitReason` to `22`, and later changes its state to `Terminated` (`4`), and calls `KiSwapThread` (obviously the previously running thread isn't moved into a queue here).
 
 ```c
 // KeTerminateThread
@@ -377,7 +377,7 @@ return KiSwapThread(BugCheckParameter1, (ULONG_PTR)CurrentPrcb, 0LL, v11);
 
 ### WrDispatchInt
 
-`WrDispatchInt` (`31`) is used when a pending thread switch is made from `KiDispatchInterrupt`, which first checks whether the quantum expired (would get `WrQuantumEnd`), otherwise, if `_KPRCB.NextThread` is set, [`KiDispatchInterrupt`](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-23H2/ntoskrnl/KiDispatchInterrupt.c) makes it the new thread, moves the old thread to a ready queue with `WaitReason = 31`, and switches context.
+`WrDispatchInt` (`31`) is used when a pending thread switch is made from `KiDispatchInterrupt`, which first checks whether the quantum expired (would get `WrQuantumEnd`), otherwise, if `_KPRCB.NextThread` is set, [`KiDispatchInterrupt`](https://github.com/nohuto/pseudocode/blob/main/11-23H2/ntoskrnl.exe/KiDispatchInterrupt.c) makes it the new thread, moves the old thread to a ready queue with `WaitReason = 31`, and switches context.
 
 ```c
 // KiDispatchInterrupt
@@ -413,7 +413,7 @@ result = KiSwapContext(v6, v45, v47);
 
 ### WrYieldExecution
 
-Shown whenever the running thread voluntarily yields execution and another thread is selected (`33`), [`NtYieldExecution`](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-23H2/ntoskrnl/NtYieldExecution.c) directly calls [`KeYieldExecution`](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-23H2/ntoskrnl/KeYieldExecution.c):
+Shown whenever the running thread voluntarily yields execution and another thread is selected (`33`), [`NtYieldExecution`](https://github.com/nohuto/pseudocode/blob/main/11-23H2/ntoskrnl.exe/NtYieldExecution.c) directly calls [`KeYieldExecution`](https://github.com/nohuto/pseudocode/blob/main/11-23H2/ntoskrnl.exe/KeYieldExecution.c):
 
 ```c
 // NtYieldExecution
