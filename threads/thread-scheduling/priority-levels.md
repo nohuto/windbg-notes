@@ -72,7 +72,7 @@ As written at the beginning, a process doesn't run and doesn't compete with othe
 | `HIGH_PRIORITY_CLASS` | `3` | `13` |
 | `REALTIME_PRIORITY_CLASS` | `4` | `24` |
 
-Note that `_EPROCESS.PriorityClass` & `_KPROCESS.BasePriority` are separate fields, CSRSS (and Session Manager, SCM, LSASS) for example doesn't get its base `13` from the `PriorityClass`, it directly sets its current `ProcessBasePriority` to `13`, without changing `PriorityClass`. In that case the `ProcessBasePriority` is used by the threads (while normally the class selects its base). This is done before `CsrServerInitialization`, in [`csrss!main`](https://github.com/nohuto/pseudocode/blob/main/11-23H2/csrss.exe/main.c):
+Note that `_EPROCESS.PriorityClass` & `_KPROCESS.BasePriority` are separate fields, CSRSS for example doesn't get its base `13` from the `PriorityClass`, it directly sets its current `ProcessBasePriority` to `13`, without changing `PriorityClass`. In that case the `ProcessBasePriority` is used by the threads (while normally the class selects its base). This is done before `CsrServerInitialization`, in [`csrss!main`](https://github.com/nohuto/pseudocode/blob/main/11-23H2/csrss.exe/main.c):
 
 ```c
 // main
@@ -136,7 +136,7 @@ Whenever threads use `Time critical`/`Idle`, they keep their thread base priorit
 
 - `Base priority` = `_KPROCESS.BasePriority` + relative priority (excluding `THREAD_PRIORITY_IDLE`/`THREAD_PRIORITY_TIME_CRITICAL`)
 - `Priority (symbolic)` = shows the relative thread setting (can be a name or number)
-- `Priority` = its current scheduling priority (whenever that is different to the base theres a boost happening via for example [`PsPrioritySeparation`](https://noverse.dev/docs/win-config/system/priority-separation/#pspriorityseparation-10)) as you can see below
+- `Priority` = its current scheduling priority (a value above the base can mean that theres a boost via for example [`PsPrioritySeparation`](https://noverse.dev/docs/win-config/system/priority-separation/#pspriorityseparation-10)) as you can see below
 
 ## WinDbg CPUStress Example
 

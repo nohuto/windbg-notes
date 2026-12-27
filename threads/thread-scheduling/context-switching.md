@@ -21,10 +21,10 @@ At a high level, imagine thread *A* switching from `Running` to `Ready`/`Waiting
 The steps depend on why *A* stopped (and the processor architecture), but the important ones are:
 
 1. Dispatcher selects the highest priority ready thread for that processor
-2. Old thread is placed into its next state (preempted/quantum ended threads usually remain runnable, so they return to a `Ready` queue of their priority, while waiting/blocking threads enter `Waiting` state)
-3. New thread becomes the standby thread selected for that processor
-4. Kernel saves state of the old thread to resume it later & restores the new threads state
-5. Processors current thread becomes the new thread, which enters `Running` and executes
+2. New thread *B* becomes the standby thread for that processor
+3. In the `KiDispatchInterrupt` example below, the dispatcher clears `NextThread`, sets `CurrentThread` to *B* and changes *B* to `Running`
+4. Queues *A* via `KiQueueReadyThread` and calls `KiSwapContext`
+5. The kernel saves *A* state, switches stacks and restores *B* state so *B* can execute
 
 Per processor pointers are stored in [`_KPRCB`](https://noverse.dev/docs/windbg-notes/system-mechanisms/processor-execution-model/processor-control-region/):
 
@@ -328,7 +328,7 @@ if ( !CurrentPrcb->NestingLevel )
   return HalRequestSoftwareInterrupt(2);
 ```
 
-For an expired quantum, `KiQuantumEnd` adds the next `QuantumTarget`, then sets `WaitReason` to `30` before returning the old thread to a ready queue and switching context:
+For an expired quantum, `KiQuantumEnd` sets the next `QuantumTarget`. If it switches to another thread, it sets `WaitReason` to `30` before returning the old thread to a ready queue and switching context:
 
 ```c
 // KiQuantumEnd
@@ -377,7 +377,7 @@ return KiSwapThread(BugCheckParameter1, (ULONG_PTR)CurrentPrcb, 0LL, v11);
 
 ### WrDispatchInt
 
-`WrDispatchInt` (`31`) is used when a pending thread switch is made from `KiDispatchInterrupt`, which first checks whether the quantum expired (would get `WrQuantumEnd`), otherwise, if `_KPRCB.NextThread` is set, [`KiDispatchInterrupt`](https://github.com/nohuto/pseudocode/blob/main/11-23H2/ntoskrnl.exe/KiDispatchInterrupt.c) makes it the new thread, moves the old thread to a ready queue with `WaitReason = 31`, and switches context.
+`WrDispatchInt` (`31`) is used when a pending thread switch is made from `KiDispatchInterrupt`, which first checks `_KPRCB.QuantumEnd`, if set, it clears the flag and calls `KiQuantumEnd`, which can return without a CS. Otherwise, if `_KPRCB.NextThread` is set, [`KiDispatchInterrupt`](https://github.com/nohuto/pseudocode/blob/main/11-23H2/ntoskrnl.exe/KiDispatchInterrupt.c) makes it the new thread, moves the old thread to a ready queue with `WaitReason = 31`, and switches context.
 
 ```c
 // KiDispatchInterrupt

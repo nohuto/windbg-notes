@@ -29,9 +29,11 @@ lkd> dt nt!_KDPC_DATA
    +0x010 DpcLock          : Uint8B
    +0x018 DpcQueueDepth    : Int4B // waiting in queue
    +0x01c DpcCount         : Uint4B // successful insertions into queue
-   +0x020 ActiveDpc        : Ptr64 _KDPC // currently executing
+   +0x020 ActiveDpc        : Ptr64 _KDPC // can remain set after DeferredRoutine returns
    +0x028 LongDpcPresent   : Uint4B
    +0x02c Padding          : Uint4B
 ```
 
 If the DPC is already queued, [`KeInsertQueueDpc`](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-keinsertqueuedpc) returns `FALSE` without inserting it again.
+
+Use [`!dpcs 0`](https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/-dpcs) to display the DPC queues for processor 0, or `!dpcs` for all processors.

@@ -1,6 +1,6 @@
 # Interrupt Request Levels
 
-Interrupt request levels (IRQLs) are basically an interrupt source priority and a per processor priority state. Each interrupt source has such an IRQL, and each processor also has a current IRQL, which defines what source can interrupt that processor. [`!irql`](https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/-irql) displays `KPRCB.DebuggerSavedIRQL`, the IRQL saved just before the debugger break. The debugger raises IRQL when it breaks in, so the saved value is usually more useful.
+Interrupt request levels (IRQLs) are basically an interrupt source priority and a per processor priority state. Each processor has a current IRQL that masks interrupts of equal/lower IRQL on that processor (raising IRQL doesn't mask nonmaskable interrupts (NMIs)). [`!irql`](https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/-irql) displays `KPRCB.DebuggerSavedIRQL`, the IRQL saved just before the debugger break. The debugger raises IRQL when it breaks in, so the saved value is usually more useful.
 
 Note that `PASSIVE_LEVEL`/`LOW_LEVEL` = IRQL `0`, where usually normal thread execution happens, means its not really a interrupt level, thread priorities only have a meaning if IRQL is less than 2.
 

@@ -109,7 +109,7 @@ lkd> dt nt!_KWAIT_REASON
    MaximumWaitReason = 0n42 // Enum sentinel, not a wait reason
 ```
 
-In [24H2](https://github.com/nohuto/type-layouts/blob/main/11-24H2/ntoskrnl/_KWAIT_REASON.cpp), `WrRcu = 42` & `MaximumWaitReason = 43` got added.
+In [24H2](https://github.com/nohuto/type-layouts/blob/main/11-24H2/ntoskrnl.exe/_KWAIT_REASON.cpp), `WrRcu = 42` & `MaximumWaitReason = 43` got added.
 
 Read the stored `WaitReason` via:
 
