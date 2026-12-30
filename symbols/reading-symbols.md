@@ -46,7 +46,7 @@ x /t <module>!<symbol>
 ?? sizeof(<module>!<symbol>)
 ```
 
-[Public symbols](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/public-and-private-symbols) can provide a globals name/address without its type, `sizeof` needs type information, `dv` also needs local variable symbols. If types are missing, check the matching binarys data definition and access widths in IDA, e.g. `KiSerializeTimerExpiration` is a 4 byte value, so read it with `dd`.
+[Public symbols](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/public-and-private-symbols) can provide a globals name/address without its type, `sizeof` needs type information, `dv` also needs local variable symbols. If types are missing, check the matching binary's data definition and access widths in IDA, e.g. `KiSerializeTimerExpiration` is a 4 byte value, so read it with `dd`.
 
 ```c
 lkd> x /t mmcss!CiSystemResponsiveness

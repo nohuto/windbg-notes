@@ -97,7 +97,7 @@ lkd> dx @$cursession.Processes[0x2e0].KernelObject.PriorityClass
 >
 > — Microsoft, [Scheduling Priorities](https://learn.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities)
 
-[`PspComputeQuantumAndPriority`](https://github.com/nohuto/pseudocode/tree/main/11-23H2/ntoskrnl.exe/PspComputeQuantumAndPriority.c) indexes `PspPriorityTable` with the processs `PriorityClass`, [`PspSetProcessPriorityByClass`](https://github.com/nohuto/pseudocode/tree/main/11-23H2/ntoskrnl.exe/PspSetProcessPriorityByClass.c) passes that result to [`KeSetPriorityAndQuantumProcess`](https://github.com/nohuto/pseudocode/tree/main/11-23H2/ntoskrnl.exe/KeSetPriorityAndQuantumProcess.c), which applies the change to the process & its threads.
+[`PspComputeQuantumAndPriority`](https://github.com/nohuto/pseudocode/tree/main/11-23H2/ntoskrnl.exe/PspComputeQuantumAndPriority.c) indexes `PspPriorityTable` with the process's `PriorityClass`, [`PspSetProcessPriorityByClass`](https://github.com/nohuto/pseudocode/tree/main/11-23H2/ntoskrnl.exe/PspSetProcessPriorityByClass.c) passes that result to [`KeSetPriorityAndQuantumProcess`](https://github.com/nohuto/pseudocode/tree/main/11-23H2/ntoskrnl.exe/KeSetPriorityAndQuantumProcess.c), which applies the change to the process & its threads.
 
 ```c
 // PspComputeQuantumAndPriority

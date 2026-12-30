@@ -301,13 +301,13 @@ Note that MXA shows `OldThreadWaitReason` values from CSwitch events.
 
 ### WrPreempted
 
-A lower priority thread here gets preempted caused by, for example a higher priority thread becoming ready to run (wait completes, priority increased). Note that threads running in UM can preempt threads running in KM. Example of a thread with priority 16 getting preepmted from a thread with priority 18 which got ready, causing the lower priority thread to get sorted into the top of the r eady queue here. When the higher priority threads finished running, the lower priority thread can finish its quantum.
+A lower priority thread here gets preempted caused by, for example a higher priority thread becoming ready to run (wait completes, priority increased). Note that threads running in UM can preempt threads running in KM. Example of a thread with priority 16 getting preempted from a thread with priority 18 which got ready, causing the lower priority thread to get sorted into the top of the ready queue here. When the higher priority threads finished running, the lower priority thread can finish its quantum.
 
 ![](https://github.com/nohuto/windbg-notes/blob/main/images/WrPreempted.png?raw=true)
 
 ### WrQuantumEnd
 
-Happens whenever a threads exhausts its quantum (`CycleTime >= QuantumTarget`), see '[Priority Seperation, Quantum](https://noverse.dev/docs/win-config/system/priority-separation/#quantum)' for details on modifying the quantum of FG/BG threads. If a thread uses its entire quantum, it depends on whenever there's another thread with the same priority (which would select that thread to run) for example, if not the thread gets another quantum.
+Happens whenever a thread exhausts its quantum (`CycleTime >= QuantumTarget`), see '[Priority Separation, Quantum](https://noverse.dev/docs/win-config/system/priority-separation/#quantum)' for details on modifying the quantum of FG/BG threads. If a thread uses its entire quantum, it depends on whether there's another thread with the same priority (which would select that thread to run) for example, if not the thread gets another quantum.
 
 `WrQuantumEnd` (`30`) is used as the context switch reason when [`KiQuantumEnd`](https://github.com/nohuto/pseudocode/tree/main/11-23H2/ntoskrnl.exe/KiQuantumEnd.c) switches the running thread for another thread (old thread is placed back into a ready queue). [`KiUpdateRunTime`](https://github.com/nohuto/pseudocode/tree/main/11-23H2/ntoskrnl.exe/KiUpdateRunTime.c) requests `KiQuantumEnd` when the running threads cycle based `QuantumTarget` is reached:
 
