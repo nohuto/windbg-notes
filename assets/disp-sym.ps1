@@ -292,11 +292,6 @@ $dump.Add_Click({
     $prev = $null
     $chunksCollected = 0
     $chunksNeeded = [Math]::Max(1, $script:memLength)
-
-    $lstout = [System.Collections.Generic.List[string]]::new()
-    $prev = $null
-    $chunksCollected = 0
-    $chunksNeeded = [Math]::Max(1, $script:memLength)
     $haveSep = $false
 
     foreach ($raw in $lines) {
